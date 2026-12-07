@@ -1,0 +1,4 @@
+*.json
+*.svg
+*.zip
+.DS_Store

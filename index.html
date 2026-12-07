@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Field Atlas · Geography practice & travel maps</title>
+    <link rel="stylesheet" href="atlas.css" />
+    <!-- Copyright 2013-2019 Michael Bostock
+
+Permission to use, copy, modify, and/or distribute this software for any purpose
+with or without fee is hereby granted, provided that the above copyright notice
+and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH
+REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND
+FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT,
+INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS
+OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER
+TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
+THIS SOFTWARE.
+ -->
+    <!-- The MIT License (MIT)
+
+Copyright (c) 2013 Panayiotis Lipiridis
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+this software and associated documentation files (the "Software"), to deal in
+the Software without restriction, including without limitation the rights to
+use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies
+of the Software, and to permit persons to whom the Software is furnished to do
+so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+ -->
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <div class="brand">
+          <svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true">
+            <circle
+              cx="20"
+              cy="20"
+              r="16"
+              fill="none"
+              stroke="#164e46"
+              stroke-width="2"
+            />
+            <path
+              d="M20 0v8m0 24v8M0 20h8m24 0h8"
+              stroke="#164e46"
+              stroke-width="2"
+            />
+            <path d="M29 8 24 23 16 17Z" fill="#dd5d32" />
+            <path d="M11 32 24 23 16 17Z" fill="#164e46" /></svg
+          >Field Atlas
+        </div>
+        <nav>
+          <button id="practice">Practice</button
+          ><button id="travel">Travel log</button>
+        </nav>
+        <button id="manage"><i data-icon="save"></i>My data</button>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="heading">
+        <div class="switch">
+          <button id="world"><i data-icon="globe"></i>World</button
+          ><button id="us"><i data-icon="map"></i>United States</button
+          ><button id="utah">Utah</button><button id="china">China</button>
+        </div>
+        <h1></h1>
+        <div id="travelChoice" hidden>
+          <label
+            >Map<select id="collection" aria-label="Travel map"></select></label
+          ><label
+            >Profile<select aria-label="Active profile" id="who"></select
+          ></label>
+        </div>
+        <button id="export"><i data-icon="down"></i>Export SVG</button>
+      </div>
+      <div class="work">
+        <section class="sheet">
+          <div class="tools">
+            <select id="siteLabels" hidden aria-label="Point labels">
+              <option value="auto">Auto labels</option>
+              <option value="visited">Visited labels</option>
+              <option value="none">No labels</option></select
+            ><select id="language" hidden aria-label="Chinese language">
+              <option value="both">English + 中文</option>
+              <option value="zh">简体中文</option>
+              <option value="en">English</option></select
+            ><select aria-label="Region or layer" id="region"></select
+            ><select aria-label="Map projection" id="projection">
+              <option value="natural-earth">Natural Earth</option>
+              <option value="equal-earth">Equal Earth</option>
+              <option value="equirectangular">Equirectangular</option></select
+            ><label id="labelWrap" hidden
+              ><input type="checkbox" id="labels" checked /> Names</label
+            ><button id="fit" title="Fit map" aria-label="Fit map">
+              <i data-icon="fit"></i>
+            </button>
+          </div>
+          <div id="stage">
+            <svg
+              id="map"
+              xmlns="http://www.w3.org/2000/svg"
+              aria-label="Interactive geography map"
+            ></svg>
+            <div id="zoom">
+              <button id="plus" aria-label="Zoom in">+</button
+              ><button id="minus" aria-label="Zoom out">−</button>
+            </div>
+            <div id="tip" hidden></div>
+          </div>
+          <div class="bottom">
+            <div id="mapKey">
+              <span id="legend"></span><span id="swatches"></span>
+            </div>
+            <span>Drag to pan · Scroll to zoom</span>
+          </div>
+        </section>
+        <aside>
+          <div id="learn">
+            <div class="pad">
+              <div class="row">
+                <label for="mode">Practice mode</label
+                ><button
+                  id="restart"
+                  title="Restart practice"
+                  aria-label="Restart practice"
+                >
+                  <i data-icon="reset"></i>
+                </button>
+              </div>
+              <select id="mode">
+                <option value="capital">Choose the capital</option>
+                <option value="name">Name the country</option>
+                <option value="flag">Identify the flag</option>
+                <option value="find">Find on the map</option>
+                <option value="study" selected>Explore & reveal</option>
+              </select>
+              <div id="score"></div>
+              <progress value="0" max="10"></progress>
+              <div id="question" aria-live="polite"></div>
+              <div id="answers"></div>
+              <div id="result" role="status"></div>
+              <button class="primary" id="next">Next question →</button>
+            </div>
+            <svg viewBox="0 0 360 92" class="scene" aria-hidden="true">
+              <circle cx="260" cy="51" r="32" fill="#f9c577" />
+              <path
+                fill="#cadbd0"
+                d="M0 57 49 28 76 40 132 9 201 53 222 36 302 66 360 22V92H0Z"
+              />
+              <path
+                fill="#f8f8ef"
+                d="M100 27 132 9 165 30 138 21 128 26 125 19Z"
+              />
+              <path
+                fill="#85afa2"
+                d="M0 46 53 64 119 38 184 65 232 58 309 75 360 47V92H0Z"
+              />
+              <path fill="#427d71" d="M0 65Q89 46 198 84L360 62V92H0Z" />
+              <path
+                fill="#23584f"
+                d="M0 69 56 83 104 80 185 91 281 73 360 70V92H0Z"
+              />
+              <path id="trees" fill="#194c43" />
+              <path
+                d="M178 20q5 -2 9 3 3 -6 9 -5m8 -7q4 -1 6 2 3 -4 7 -3"
+                stroke="#41645a"
+                fill="none"
+                stroke-width="1.6"
+              />
+            </svg>
+          </div>
+          <div id="track" class="pad" hidden>
+            <label id="tally"></label>
+            <h2 id="count"></h2>
+            <progress id="meter"></progress>
+            <input
+              type="search"
+              id="search"
+              aria-label="Search places"
+              placeholder="Search places…"
+            />
+            <div class="row" id="filter">
+              <button>All</button><button>Visited</button
+              ><button>Remaining</button>
+            </div>
+            <div id="list"></div>
+          </div>
+        </aside>
+      </div>
+      <footer>
+        <span id="hint"></span><button id="about">Map notes & credits</button>
+      </footer>
+    </main>
+    <dialog id="modal">
+      <form method="dialog">
+        <button aria-label="Close" class="close">×</button>
+      </form>
+      <div id="info">
+        <h2>Family profiles</h2>
+        <label for="person">Active profile</label
+        ><select id="person"></select>
+        <div class="fields">
+          <input
+            id="nickname"
+            maxlength="48"
+            aria-label="Profile name"
+          /><button id="rename">Rename</button>
+        </div>
+        <button id="add">+ Add a blank profile</button>
+        <p id="message" role="status"></p>
+        <p id="summary"></p>
+        <hr />
+        <button class="primary" id="backup">Back up all profiles</button
+        ><button id="one">Back up active profile</button>
+        <button id="import">Import JSON backup</button
+        ><input type="file" hidden id="file" accept=".json,application/json" />
+        <p id="warning"></p>
+        <details>
+          <summary>Clear or delete active profile</summary>
+          <button id="clear">Clear visits</button
+          ><button id="remove">Delete profile</button>
+        </details>
+      </div>
+      <div id="notes" hidden>
+        <h2>Map notes</h2>
+        <p>
+          Travel log opens first. Choose U.S. national parks or U.S. state high
+          points directly in the Map menu. Select the crosshair beside a site to
+          zoom in. The list shows which profiles have visited each place. Visits
+          are separate for each collection.
+        </p>
+        <p>
+          China includes 22 provinces, 5 autonomous regions, 4 municipalities
+          and 2 special administrative regions. City-level entries use the city
+          itself. The outline follows
+          <a href="https://mapsvg.com/maps/china">MapSVG</a> via
+          @svg-maps/china, adapted under
+          <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
+          Flags by flag-icons, MIT.
+        </p>
+        <p>
+          UNESCO properties use a representative point, including one component
+          of multi-site properties. Two missing locations use approximate
+          reference points.
+          <a href="https://data.unesco.org/explore/dataset/whc001/"
+            >UNESCO World Heritage Centre</a
+          >, December 2026, adapted under
+          <a href="https://creativecommons.org/licenses/by-sa/4.0/"
+            >CC BY-SA 4.0</a
+          >.
+        </p>
+        <p>
+          Monument and Colorado data adapted from Wikipedia contributors under
+          CC BY-SA 4.0. Utah park locations from Utah State Parks. Summits are
+          approximate. Shared Utah summits count for both counties. These maps
+          are for recording visits, not navigation or access planning.
+        </p>
+        <p>
+          Practice covers 195 countries, including Palestine and Vatican City.
+          The travel log also includes territories and other areas. Some
+          overseas regions share a country outline. Borders and capital
+          conventions are for study and do not imply a political position.
+        </p>
+        <p>
+          Small places have enlarged dots. U.S. high points and parks use
+          approximate markers. Choose a layer to edit it. A park or summit does
+          not automatically mark its state.
+        </p>
+        <p>
+          Utah county outlines use U.S. Census Bureau cartographic boundaries
+          via U.S. Atlas. Numbered dots show approximate county seats. World
+          outlines from Natural Earth, 1:50m. U.S. map adapted from Heitordp’s
+          <a
+            href="https://commons.wikimedia.org/wiki/File:Blank_map_of_the_U.S._with_territories.svg"
+            >U.S. map with territories</a
+          >
+          (CC0).
+        </p>
+      </div>
+    </dialog>
+    <script src="places.js"></script>
+    <script src="shapes.js"></script>
+    <script src="flags.js"></script>
+    <script src="collections.js"></script>
+    <script src="heritage.js"></script>
+    <script src="atlas.js"></script>
+  </body>
+</html>
